@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#FBF3E4">
 <title>톡톡 그림일기</title>
 <meta name="description" content="톡톡 그림일기 — 말하면 그림일기 편지가 톡! 완성돼요">
+<!-- PWA (홈 화면 앱 설치) -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="톡톡 그림일기">
 <!-- Pi Network (Pi App Studio): CSP mirrors NC Ally Web and also allows the optional OpenAI image API. -->
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://api.openai.com https://kapi.kakao.com https://kauth.kakao.com https://sharer.kakao.com https://t1.kakaocdn.net blob: data:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com https://t1.kakaocdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://englshin75-svg.github.io https:;">
 <!-- Pi Network SDK — optional; in a normal browser it is simply detected and ignored. -->
@@ -6622,6 +6628,22 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPi);
   else bootPi();
+})();
+</script>
+
+<script>
+/* PWA Service Worker 등록 — 최상위 창(독립 실행·탭)에서만.
+   Pi Browser 같은 임베드 iframe 안에서는 등록하지 않아 Pi 흐름을 건드리지 않는다. */
+(function () {
+  try {
+    if (window.self !== window.top) return;
+    if (!('serviceWorker' in navigator)) return;
+    window.addEventListener('load', function () {
+      try {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+      } catch (e) {}
+    });
+  } catch (e) {}
 })();
 </script>
 </body>

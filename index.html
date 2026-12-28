@@ -8,9 +8,11 @@
 <title>톡톡 그림일기</title>
 <meta name="description" content="톡톡 그림일기 — 말하면 그림일기 편지가 톡! 완성돼요">
 <!-- Pi Network (Pi App Studio): CSP mirrors NC Ally Web and also allows the optional OpenAI image API. -->
-<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://api.openai.com https: blob: data:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:;">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://api.openai.com https://kapi.kakao.com https://kauth.kakao.com https://sharer.kakao.com https://t1.kakaocdn.net blob: data:; script-src 'self' 'unsafe-inline' https://sdk.minepi.com https://t1.kakaocdn.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://englshin75-svg.github.io https:;">
 <!-- Pi Network SDK — optional; in a normal browser it is simply detected and ignored. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<!-- Kakao JavaScript SDK (official) — 카카오톡 공유용. 차단·실패 시 PNG/글 복사 폴백으로 동작. -->
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj" crossorigin="anonymous"></script>
 <!-- Pi App Studio ownership validation readiness: when App Studio shows the exact token for this app,
      paste the same string into the meta tag below (remove the comment markers) AND/OR save it as
      pi-app-validation.txt next to index.html (exact token only, no newline).
@@ -390,6 +392,15 @@ p { line-height: 1.6; color: var(--ink-soft); font-size: 14.5px; }
   letter-spacing: -0.01em;
 }
 .btn.kakao:active { background: #F0D200; box-shadow: 0 1px 0 #CFB400; }
+.btn.kakao-official {
+  background: linear-gradient(180deg, #FFEE55, #FEE500);
+  color: #191919;
+  border-color: #D8C200;
+  box-shadow: 0 4px 0 #C4B000, 0 8px 16px rgba(254, 229, 0, .28);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.btn.kakao-official:active { background: #F3DA00; box-shadow: 0 1px 0 #C4B000; }
 .btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--line-strong); box-shadow: 0 3px 0 var(--line-strong); }
 .btn.ghost:active { background: var(--paper-2); box-shadow: 0 0 0 var(--line-strong); }
 .btn.ghost.danger { color: var(--danger); }
@@ -1269,6 +1280,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
 .step3-badge { margin: 0 0 3px; min-height: 0; justify-content: center; }
 .step3-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .step3-actions .btn { min-height: 48px; padding: 0 6px; font-size: 15px; border-radius: 16px; }
+.step3-actions .step3-kakao { grid-column: 1 / -1; }
 .step3-read.btn.big { margin-top: 4px; min-height: 48px; }
 .step3-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 2px; margin-top: 2px; }
 .step3-links .link-btn { min-height: 32px; padding: 4px 5px; }
@@ -1671,6 +1683,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       </div>
       <div class="art-badge-row step3-badge" id="artBadgeRow"></div>
       <div class="step3-actions">
+        <button type="button" class="btn kakao-official big step3-kakao" id="shareDraftKakaoBtn">💛 카카오톡 공유</button>
         <button type="button" class="btn kakao big" id="shareDraftBtn">💬 가족에게 공유</button>
         <button type="button" class="btn primary big" id="saveBtn">💾 일기장 저장</button>
       </div>
@@ -1876,6 +1889,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     <div class="modal-body" id="detailMount"></div>
     <div class="modal-actions">
       <div class="action-stack">
+        <button type="button" class="btn kakao-official big" id="detailKakaoBtn">💛 카카오톡 공유</button>
         <button type="button" class="btn kakao big" id="detailShareBtn">💬 가족에게 그림 편지 공유 (PNG)</button>
         <button type="button" class="btn ghost big read-btn" id="detailReadBtn" aria-pressed="false">🔊 읽어 주기</button>
         <button type="button" class="btn ghost" id="detailShareTextBtn">💌 글만 복사·보내기</button>
@@ -1988,6 +2002,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
   var PHOTO_QUALITY = 0.80;
   var DRAFT_SAVE_DELAY = 260;
   var APP_NAME = '톡톡 그림일기';
+  /* 카카오톡 공식 JavaScript SDK 공유 설정 (Kakao Developers Web 플랫폼 키) */
+  var KAKAO_JS_KEY = 'b859ae0e13106e63acd0c28b261261cf';
+  var APP_PUBLIC_URL = 'https://toktokpicturedia7186.pinet.com';
+  var APP_ICON_URL = 'https://englshin75-svg.github.io/toktok-diary-pi/logo-1024.png';
   var MAX_IMPORT_BYTES = 30 * 1024 * 1024;
 
   /* v1.1: 실제 크레파스·수채화 샘플 삽화 4장을 파일 안에 압축(JPEG base64)으로 내장 */
@@ -4522,9 +4540,70 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     }, 1500);
   }
 
+  function ensureKakaoReady() {
+    try {
+      var K = window.Kakao;
+      if (!K || typeof K.init !== 'function' || typeof K.isInitialized !== 'function') return false;
+      /* v2.8.5: Kakao.init()가 Share 모듈을 붙이므로, 초기화 뒤에 Share.sendDefault를 확인한다. */
+      if (!K.isInitialized()) {
+        K.init(KAKAO_JS_KEY);
+      }
+      return !!K.isInitialized() && !!K.Share && typeof K.Share.sendDefault === 'function';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function kakaoFeedPayload(d) {
+    return {
+      objectType: 'feed',
+      content: {
+        title: (d && d.title) || '톡톡 그림일기',
+        description: ((d && d.body) || '').slice(0, 140),
+        imageUrl: APP_ICON_URL,
+        link: { mobileWebUrl: APP_PUBLIC_URL, webUrl: APP_PUBLIC_URL }
+      },
+      buttons: [{
+        title: '톡톡 그림일기 열기',
+        link: { mobileWebUrl: APP_PUBLIC_URL, webUrl: APP_PUBLIC_URL }
+      }]
+    };
+  }
+
+  function kakaoShareFallback(d, initialMsg, pngNote) {
+    showToast(initialMsg, 3400);
+    return shareKakaoPng(d, null, pngNote);
+  }
+
+  // 카카오톡 공식 SDK 피드 공유: 미초기화·실패 시 PNG/글 복사 폴백으로 안전하게 넘긴다.
+  function shareKakaoTalk(d) {
+    if (!d || !d.body) { showToast('보낼 일기 내용이 없어요'); return Promise.resolve(); }
+    var failToast = '카카오톡 공유를 열지 못했어요. 그림 편지(PNG)로 대신 보내 드릴게요';
+    var failPngToast = '카카오톡 공유를 열지 못해 그림 편지(PNG)로 저장했어요. 사진첩에서 골라 보내 보세요!';
+    if (!ensureKakaoReady()) {
+      return kakaoShareFallback(d,
+        '카카오톡 공유를 준비하지 못했어요. 그림 편지(PNG)로 대신 보내 드릴게요',
+        '카카오톡 공유를 준비하지 못해 그림 편지(PNG)로 저장했어요. 사진첩에서 골라 보내 보세요!');
+    }
+    try {
+      var ret = window.Kakao.Share.sendDefault(kakaoFeedPayload(d));
+      if (ret && typeof ret.then === 'function') {
+        return ret.then(function () {
+          showToast('카카오톡 공유 창을 열었어요 💛 가족 대화방을 골라 주세요', 3200);
+        }, function () {
+          return kakaoShareFallback(d, failToast, failPngToast);
+        });
+      }
+      showToast('카카오톡 공유 창을 열었어요 💛 가족 대화방을 골라 주세요', 3200);
+      return Promise.resolve();
+    } catch (e) {
+      return kakaoShareFallback(d, failToast, failPngToast);
+    }
+  }
+
   // 카톡·문자용: 그림 편지 한 장(PNG)을 만들어 공유 시트(카톡→할머니 톡방)로 보낸다.
   // 공유 시트에서 파일을 못 보내는 브라우저면 PNG 자동 저장 + 안내 모달로 폴백.
-  function shareKakaoPng(d, triggerBtn) {
+  function shareKakaoPng(d, triggerBtn, fallbackNote) {
     if (!d || !d.body) { showToast('보낼 일기 내용이 없어요'); return Promise.resolve(); }
     var title = d.title || '그림일기 편지';
     var text = shareTextFor(d);
@@ -4547,12 +4626,12 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
           showToast('공유 창을 열었어요. 카카오톡·WhatsApp·LINE 등에서 가족 대화방을 골라 주세요 💬', 3200);
         }).catch(function (err) {
           if (err && err.name === 'AbortError') { showToast('보내기를 취소했어요'); return; }
-          return kakaoFallbackDownload(blob, fileName, text, title);
+          return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
         });
       }
-      return kakaoFallbackDownload(blob, fileName, text, title);
+      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
     }).catch(function () {
-      return kakaoFallbackDownload(blob, fileName, text, title);
+      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
     }).then(function () {
       if (triggerBtn) {
         triggerBtn.disabled = false;
@@ -4561,11 +4640,11 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     });
   }
 
-  function kakaoFallbackDownload(blob, fileName, text, title) {
+  function kakaoFallbackDownload(blob, fileName, text, title, fallbackNote) {
     if (blob) {
       downloadBlob(blob, fileName);
       openKakaoFallbackModal(blob, fileName, text, title);
-      showToast('그림 편지를 사진(PNG)으로 저장했어요. 사진첩에서 골라 가족에게 보내 보세요!', 3400);
+      showToast(fallbackNote || '그림 편지를 사진(PNG)으로 저장했어요. 사진첩에서 골라 가족에게 보내 보세요!', 3400);
       return;
     }
     // PNG 합성 자체가 안 되는 아주 오래된 브라우저 → 글 복사 폴백
@@ -5913,6 +5992,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       if (!state.polished || !$('bodyInput').value.trim()) { showToast('먼저 그림일기로 다듬어 주세요'); return; }
       toggleDiaryReading(draftDiary(), 'draft');
     });
+    $('shareDraftKakaoBtn').addEventListener('click', function () {
+      if (!state.polished || !$('bodyInput').value.trim()) { showToast('먼저 그림일기로 다듬어 주세요'); return; }
+      shareKakaoTalk(draftDiary(), this);
+    });
     $('shareDraftBtn').addEventListener('click', function () {
       if (!state.polished || !$('bodyInput').value.trim()) { showToast('먼저 그림일기로 다듬어 주세요'); return; }
       shareKakaoPng(draftDiary(), this);
@@ -5939,6 +6022,11 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     // 상세 모달
     $('detailCloseBtn').addEventListener('click', closeDetail);
     $('detailModal').addEventListener('click', function (e) { if (e.target === this) closeDetail(); });
+    $('detailKakaoBtn').addEventListener('click', function () {
+      var d = null;
+      for (var j = 0; j < state.diaries.length; j++) if (state.diaries[j].id === state.openDiaryId) d = state.diaries[j];
+      if (d) shareKakaoTalk(d, this);
+    });
     $('detailShareBtn').addEventListener('click', function () {
       var d = null;
       for (var j = 0; j < state.diaries.length; j++) if (state.diaries[j].id === state.openDiaryId) d = state.diaries[j];
@@ -6083,6 +6171,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
    * 14. 시작
    * ================================================================ */
   function init() {
+    ensureKakaoReady();
     // v1.2.2: AI 그림 설정 카드는 기본 화면에서 숨기고, 주소에 ?setup=1 을 붙였을 때만 보여요
     var setupMode = /[?&]setup=1(?:&|$)/.test(window.location.search);
     if (setupMode) $('aiSetupCard').hidden = false;
@@ -6168,6 +6257,8 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     normalizeAiCustomPrompt: normalizeAiCustomPrompt,
     buildDiarySceneText: buildDiarySceneText,
     shareTextFor: shareTextFor,
+    shareKakaoTalk: shareKakaoTalk,
+    ensureKakaoReady: ensureKakaoReady,
     wrapCanvasText: wrapCanvasText,
     composeLetterBlob: composeLetterBlob,
     setAiPromptOpen: setAiPromptOpen,

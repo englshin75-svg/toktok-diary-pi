@@ -6210,7 +6210,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
  *    user agent (PiBrowser/x.y.z) or a Pi host referrer/ancestor origin, and
  *    Pi.init() / Pi.authenticate() are NEVER called outside Pi Browser.
  *  - Proven pattern from NC Ally Web:
- *      1) await Pi.init({ version: "2.0", sandbox: false })
+ *      1) await Pi.init({ version: "2.0" })  (no sandbox option — detected automatically)
  *      2) Pi.authenticate(["username"], onIncompletePaymentFound) -> accessToken only
  *      3) POST accessToken -> App Studio /pi/auth/v1/login -> sessionToken (memory only)
  *      4) user identity comes ONLY from the App Studio login response
@@ -6295,7 +6295,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
         p = Promise.resolve(false);
       } else {
         piDetected = true;
-        p = Promise.resolve(window.Pi.init({ version: '2.0', sandbox: false })).then(function () {
+        p = Promise.resolve(window.Pi.init({ version: '2.0' })).then(function () {
           piReady = true;
           return true;
         }).catch(function (e) {

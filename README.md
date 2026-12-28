@@ -12,6 +12,7 @@
 |---|---|
 | `index.html` | 앱 전체 (HTML+CSS+JS 단일 파일, 1,656,284 bytes) — 원본 + Pi SDK + 공유 문구 |
 | `logo-1024.png` | 앱 로고 1024×1024 (원본 `downloads/toktok-diary-pi-logo-1024.png` 복사, 1,235,758 bytes) |
+| `pi-app-validation.txt` | Pi App Studio 앱 소유 확인 토큰 1줄 (개행 없음, 44 bytes) |
 | `preview-screen1.png` | 390×844 @2x — 1화면(말하기) 미리보기 |
 | `preview-screen2.png` | 390×844 @2x — 2화면(만들기, 예시 문장 입력 상태) 미리보기 |
 | `preview-screen3-share.png` | (참고) 3화면 완성 — **💬 가족에게 공유** 버튼 확인 |
@@ -28,7 +29,7 @@
      `window.Pi`는 일반 브라우저에도 존재하므로 그것으로는 감지하지 않습니다 (Pi 커뮤니티 검증 사항).
    - **일반 브라우저(Chrome·Samsung Internet·Brave 등)**: `Pi.init()`도 `Pi.authenticate()`도 부르지 않음 →
      SDK가 내는 `postMessage` origin 경고조차 없음. 설정 카드에 "일반 브라우저 · Pi Browser에서 열면 Pi Network로 연결돼요"만 표시하고 로그인 버튼은 숨김.
-   - **Pi Browser 안**: 페이지를 열면 `Pi.init({ version: "2.0", sandbox: false })` → `Pi.authenticate(["username"], onIncompletePaymentFound)`
+   - **Pi Browser 안**: 페이지를 열면 `Pi.init({ version: "2.0" })` (sandbox 옵션 없음 — 자동 감지) → `Pi.authenticate(["username"], onIncompletePaymentFound)`
      (NC Ally Web과 같은 방식, 페이지 열 때 자동 시도) → `accessToken`을 App Studio `/pi/auth/v1/login`으로 POST → `sessionToken`은 **메모리에만** 보관.
      사용자 정보(`uid`·`username`)는 App Studio 로그인 응답에서만 사용.
    - `PI_AUTH_TIMEOUT_MS = 180000` (3분) — NC Ally Web에서 12초 타임아웃이 인증을 끊었던 문제를 피하기 위함.
@@ -61,12 +62,9 @@
 
 ## Pi App Studio 준비물 — validation token
 
-App Studio가 이 앱의 정확한 토큰을 주면 아래 둘 중 하나(또는 둘 다)에 넣으면 됩니다.
-
-1. `index.html` `<head>` 주석 처리된 부분의 `content="PASTE_PI_APP_STUDIO_VALIDATION_TOKEN"`을 실제 토큰으로 바꾸고 주석 표시(`<!--` / `-->`)를 제거.
-2. 같은 문자열을 **개행 없이** `pi-app-validation.txt` 파일로 저장해 `index.html` 옆에 둠 (NC Ally Web이 쓴 방식).
-
-> NC Ally Web의 토큰(`piappstudio-Nq7Tw…`)은 이 앱의 토큰이 아니므로 재사용하지 않았습니다. 발행 흐름에서 받은 토큰을 넣어야 합니다.
+App Studio가 준 이 앱의 검증 토큰을 `pi-app-validation.txt`에 **개행 없이** 넣어 두었습니다
+(`https://englshin75-svg.github.io/toktok-diary-pi/pi-app-validation.txt` → `piappstudio-qs6O5OCMzywa8H5fATEzpfwIf4r7nWdq`).
+`index.html` `<head>`의 `pi-app-validation` 메타 태그는 주석 상태로 남겨 두었습니다 (검증은 txt 파일로 수행).
 
 ## 검증 (실행한 것)
 

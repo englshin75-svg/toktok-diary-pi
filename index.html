@@ -865,6 +865,13 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
   text-align: center;
   line-height: 1.45;
 }
+/* v2.6: Pi Browser·iframe 폴백 모달 — 복사 완료 한 줄 안내 + 카카오톡 앱 열기 버튼 */
+.kakao-copied-note {
+  margin-top: 8px; text-align: center; font-size: 14.5px; font-weight: 800;
+  color: var(--accent-deep); background: var(--butter);
+  border: 1.5px solid var(--line-strong); border-radius: 12px; padding: 8px 10px;
+}
+.kakao-open-app { text-decoration: none; }
 .kakao-preview {
   margin-top: 12px;
   border-radius: 18px;
@@ -1170,7 +1177,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
 /* 2화면 */
 .step2-card { padding: 12px 12px 12px; margin-bottom: 9px; }
 .step2-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.step2-label-row .field-label { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.step2-label-row .field-label { margin: 0; font-size: 14px; color: var(--ink-soft); flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+.step2-label-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+/* v2.6: 2화면 ‘🧹 지우기’ — 적은 이야기를 한 번에 비우는 작은 버튼 */
+.raw-clear-btn { flex: 0 0 auto; min-height: 36px !important; padding: 0 10px !important; font-size: 12.5px !important; border-radius: 12px !important; border-width: 1.5px !important; color: var(--ink-soft) !important; white-space: nowrap; }
 .continue-mic-btn { flex: 0 0 auto; min-height: 36px !important; padding: 0 11px !important; font-size: 12.5px !important; border-radius: 12px !important; border-color: var(--accent) !important; color: var(--accent-deep) !important; font-weight: 800 !important; }
 .continue-mic-btn.listening {
   background: linear-gradient(135deg, #FF8C8C, #E24646 58%, #C23636) !important;
@@ -1280,7 +1290,6 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
 .step3-badge { margin: 0 0 3px; min-height: 0; justify-content: center; }
 .step3-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .step3-actions .btn { min-height: 48px; padding: 0 6px; font-size: 15px; border-radius: 16px; }
-.step3-actions .step3-kakao { grid-column: 1 / -1; }
 .step3-read.btn.big { margin-top: 4px; min-height: 48px; }
 .step3-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 2px; margin-top: 2px; }
 .step3-links .link-btn { min-height: 32px; padding: 4px 5px; }
@@ -1612,7 +1621,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       <div class="card step2-card">
         <div class="step2-label-row">
           <label class="field-label" for="rawText">오늘 이야기</label>
-          <button type="button" class="btn continue-mic-btn mic-cta" id="continueMicBtn" aria-pressed="false" aria-label="이어 말하기"><svg class="mic-cta-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg><span class="mic-cta-label" id="continueMicLabel">이어 말하기</span></button>
+          <div class="step2-label-actions">
+            <button type="button" class="btn ghost raw-clear-btn" id="clearRawBtn" aria-label="적은 이야기 지우기">🧹 지우기</button>
+            <button type="button" class="btn continue-mic-btn mic-cta" id="continueMicBtn" aria-pressed="false" aria-label="이어 말하기"><svg class="mic-cta-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg><span class="mic-cta-label" id="continueMicLabel">이어 말하기</span></button>
+          </div>
         </div>
         <textarea id="rawText" class="raw-input" rows="3" maxlength="4000" placeholder="여기에 오늘 이야기를 편하게 써 보세요. 말로 적은 내용을 바로 고칠 수 있어요."></textarea>
         <div class="inline-status" id="micStatus2" role="status" aria-live="polite"></div>
@@ -1683,12 +1695,13 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       </div>
       <div class="art-badge-row step3-badge" id="artBadgeRow"></div>
       <div class="step3-actions">
-        <button type="button" class="btn kakao-official big step3-kakao" id="shareDraftKakaoBtn">💛 카카오톡 공유</button>
-        <button type="button" class="btn kakao big" id="shareDraftBtn">💬 가족에게 공유</button>
+        <button type="button" class="btn kakao-official big" id="shareDraftKakaoBtn">💛 카카오톡</button>
         <button type="button" class="btn primary big" id="saveBtn">💾 일기장 저장</button>
       </div>
       <button type="button" class="btn ghost big read-btn step3-read" id="readDraftBtn" aria-pressed="false">🔊 읽어 주기</button>
       <div class="step3-links">
+        <button type="button" class="link-btn" id="shareDraftBtn">💬 가족에게 공유</button>
+        <span class="link-dot" aria-hidden="true">·</span>
         <button type="button" class="link-btn" id="changePhotoBtn">사진 바꾸기</button>
         <input type="file" id="changePhotoInput" accept="image/*" style="position:fixed; left:-9999px; width:1px; height:1px; opacity:0;" tabindex="-1">
         <span class="link-dot" aria-hidden="true">·</span>
@@ -1925,15 +1938,17 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       <h2 id="kakaoHeading">💬 가족에게 그림 편지 보내기</h2>
       <button type="button" class="icon-btn" id="kakaoCloseBtn" aria-label="닫기">✕</button>
     </div>
-    <p class="kakao-lead">저장된 그림 편지를 가족에게 그대로 보내 보세요!</p>
+    <p class="kakao-lead" id="kakaoLead">저장된 그림 편지를 가족에게 그대로 보내 보세요!</p>
+    <p class="kakao-copied-note" id="kakaoCopiedNote" hidden>글을 복사했어요! 카카오톡 대화방에서 붙여넣기 하세요!</p>
     <div class="kakao-preview"><img id="kakaoPreview" alt="가족에게 보낼 그림 편지 미리보기"></div>
     <ol class="kakao-steps">
-      <li>카카오톡·WhatsApp·LINE 등 <strong>가족과 쓰는 메신저</strong>에서 대화방을 열어요.</li>
-      <li><strong>+</strong> → <strong>사진</strong>을 눌러 방금 저장된 <strong>‘톡톡그림일기-편지’ PNG</strong>를 골라요.</li>
+      <li><strong>💛 카카오톡 앱 열기</strong>를 누르거나 카카오톡·WhatsApp·LINE 등 <strong>가족과 쓰는 메신저</strong>에서 대화방을 열어요.</li>
+      <li>복사해 둔 글을 대화방에 <strong>길게 눌러 붙여넣기</strong> 하거나, <strong>+ → 사진</strong>에서 방금 저장된 <strong>‘톡톡그림일기-편지’ PNG</strong>를 골라요.</li>
       <li>사진이 안 보이면 아래 <strong>‘PNG 다시 저장’</strong>을 누르고 다운로드(사진첩)에서 찾아요.</li>
     </ol>
     <div class="action-row">
-      <button type="button" class="btn kakao" id="kakaoSaveAgainBtn">🖼️ PNG 다시 저장</button>
+      <a class="btn kakao kakao-open-app" id="kakaoOpenAppBtn" href="kakaotalk://" target="_blank" rel="noopener noreferrer">💛 카카오톡 앱 열기</a>
+      <button type="button" class="btn ghost" id="kakaoSaveAgainBtn">🖼️ PNG 다시 저장</button>
       <button type="button" class="btn ghost" id="kakaoCopyTextBtn">📋 글 복사</button>
     </div>
     <div class="notice info" id="kakaoModalStatus" hidden></div>
@@ -3990,6 +4005,31 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     clearDraftStorage();
   }
 
+  /* v2.6: 2화면 ‘🧹 지우기’ — 적은 이야기·제목·본문·그림 장면 메모를 한 번에 비우고 임시 초안까지 지운다 */
+  function onClearRaw() {
+    if (state.wantListen) stopListening('user');
+    if (promptSpeech.wantListen) stopPromptListening('user');
+    var rawEl = $('rawText'), titleEl = $('titleInput'), bodyEl = $('bodyInput'), promptEl = $('aiCustomPrompt');
+    if (rawEl) rawEl.value = '';
+    if (titleEl) titleEl.value = '';
+    if (bodyEl) bodyEl.value = '';
+    if (promptEl) promptEl.value = '';
+    state.polished = false;
+    state.polishedRaw = '';
+    state.aiSig = null;
+    if ($('editFields')) $('editFields').hidden = true;
+    if ($('previewCard')) $('previewCard').hidden = true;
+    setAiPromptOpen(false);
+    updateAiPromptNote();
+    var hint = $('aiHint');
+    if (hint) hint.textContent = aiHintText();
+    updateBodyMeta();
+    renderPreview();
+    clearDraftStorage();
+    try { if (rawEl) rawEl.focus(); } catch (e) {}
+    showToast('적은 이야기를 모두 지웠어요. 다시 말하거나 써 보세요', 2200);
+  }
+
   function ensurePolished() {
     var raw = ($('rawText').value || '').trim();
     if (!raw) return false;
@@ -4566,7 +4606,9 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       buttons: [{
         title: '톡톡 그림일기 열기',
         link: { mobileWebUrl: APP_PUBLIC_URL, webUrl: APP_PUBLIC_URL }
-      }]
+      }],
+      /* v2.6: 카카오톡이 설치되어 있지 않으면 설치 페이지로 안내 */
+      installTalk: true
     };
   }
 
@@ -4575,9 +4617,44 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     return shareKakaoPng(d, null, pngNote);
   }
 
+  /* v2.6: Pi Browser(PiNet 등 크로스 오리진 iframe) 안인지 판별.
+     iframe 안에서 Kakao.Share.sendDefault를 부르면 현재 화면이 sharer.kakao.com으로 이동하다
+     ERR_BLOCKED_BY_RESPONSE로 막히므로, 이 안에서는 SDK를 부르지 않는다. */
+  function isEmbeddedFrame() {
+    try { if (window.self !== window.top) return true; } catch (e) { return true; }
+    try { if (window.TokTokPi && window.TokTokPi.inPiBrowser) return true; } catch (e2) {}
+    return false;
+  }
+
+  function kakaoFrameCopyText(d) {
+    var title = String((d && d.title) || '톡톡 그림일기').trim();
+    var body = String((d && d.body) || '').trim();
+    return title + '\n\n' + body + '\n\n' + APP_PUBLIC_URL;
+  }
+
+  /* v2.6: Pi Browser·iframe 전용 카카오톡 공유 — 글을 먼저 클립보드에 복사한 뒤
+     PNG 그림 편지 저장 + 미리보기 모달(카카오톡 앱 열기 버튼 포함)로 안내한다 */
+  function shareKakaoInFrame(d) {
+    var text = kakaoFrameCopyText(d);
+    var copyPromise;
+    try { copyPromise = copyTextToClipboard(text); } catch (e) { copyPromise = Promise.resolve(false); }
+    showToast('글을 복사하고 그림 편지를 준비하고 있어요…', 2400);
+    return Promise.resolve(copyPromise).then(function (ok) {
+      return shareKakaoPng(d, null,
+        ok ? '글을 복사했어요! 그림 편지(PNG)도 저장했어요. 카카오톡 대화방에서 붙여넣어 보내 보세요!'
+           : '그림 편지(PNG)를 저장했어요. 아래 ‘글 복사’를 누른 뒤 카카오톡 대화방에서 붙여넣어 보내 보세요!',
+        { text: text, copied: !!ok });
+    }, function () {
+      return shareKakaoPng(d, null, null, { text: text, copied: false });
+    });
+  }
+
   // 카카오톡 공식 SDK 피드 공유: 미초기화·실패 시 PNG/글 복사 폴백으로 안전하게 넘긴다.
   function shareKakaoTalk(d) {
     if (!d || !d.body) { showToast('보낼 일기 내용이 없어요'); return Promise.resolve(); }
+    /* v2.6: Pi Browser(iframe) 안에서는 Kakao.Share.sendDefault가 sharer.kakao.com으로 이동해
+       ERR_BLOCKED_BY_RESPONSE가 나므로 부르지 않고 글 복사 + PNG 편지 모달로 대신한다 */
+    if (isEmbeddedFrame()) return shareKakaoInFrame(d);
     var failToast = '카카오톡 공유를 열지 못했어요. 그림 편지(PNG)로 대신 보내 드릴게요';
     var failPngToast = '카카오톡 공유를 열지 못해 그림 편지(PNG)로 저장했어요. 사진첩에서 골라 보내 보세요!';
     if (!ensureKakaoReady()) {
@@ -4603,10 +4680,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
 
   // 카톡·문자용: 그림 편지 한 장(PNG)을 만들어 공유 시트(카톡→할머니 톡방)로 보낸다.
   // 공유 시트에서 파일을 못 보내는 브라우저면 PNG 자동 저장 + 안내 모달로 폴백.
-  function shareKakaoPng(d, triggerBtn, fallbackNote) {
+  function shareKakaoPng(d, triggerBtn, fallbackNote, opts) {
     if (!d || !d.body) { showToast('보낼 일기 내용이 없어요'); return Promise.resolve(); }
     var title = d.title || '그림일기 편지';
-    var text = shareTextFor(d);
+    var text = (opts && opts.text) || shareTextFor(d);
     var origHtml = triggerBtn ? triggerBtn.innerHTML : '';
     if (triggerBtn) {
       triggerBtn.disabled = true;
@@ -4626,12 +4703,12 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
           showToast('공유 창을 열었어요. 카카오톡·WhatsApp·LINE 등에서 가족 대화방을 골라 주세요 💬', 3200);
         }).catch(function (err) {
           if (err && err.name === 'AbortError') { showToast('보내기를 취소했어요'); return; }
-          return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
+          return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote, opts);
         });
       }
-      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
+      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote, opts);
     }).catch(function () {
-      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote);
+      return kakaoFallbackDownload(blob, fileName, text, title, fallbackNote, opts);
     }).then(function () {
       if (triggerBtn) {
         triggerBtn.disabled = false;
@@ -4640,10 +4717,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     });
   }
 
-  function kakaoFallbackDownload(blob, fileName, text, title, fallbackNote) {
+  function kakaoFallbackDownload(blob, fileName, text, title, fallbackNote, opts) {
     if (blob) {
       downloadBlob(blob, fileName);
-      openKakaoFallbackModal(blob, fileName, text, title);
+      openKakaoFallbackModal(blob, fileName, text, title, opts);
       showToast(fallbackNote || '그림 편지를 사진(PNG)으로 저장했어요. 사진첩에서 골라 가족에게 보내 보세요!', 3400);
       return;
     }
@@ -4651,22 +4728,35 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     openShareFallback(text);
   }
 
-  function openKakaoFallbackModal(blob, fileName, text, title) {
+  function openKakaoFallbackModal(blob, fileName, text, title, opts) {
     if (state.kakaoTarget && state.kakaoTarget.url) {
       try { URL.revokeObjectURL(state.kakaoTarget.url); } catch (e) {}
     }
     var url = URL.createObjectURL(blob);
     state.kakaoTarget = { blob: blob, fileName: fileName, text: text, title: title, url: url };
     $('kakaoPreview').src = url;
+    var copied = !!(opts && opts.copied);
+    var noteEl = $('kakaoCopiedNote');
+    if (noteEl) noteEl.hidden = !copied;
+    var leadEl = $('kakaoLead');
+    if (leadEl) leadEl.textContent = copied
+      ? '그림 편지를 저장했어요. 카카오톡으로 가족에게 보내 보세요!'
+      : '저장된 그림 편지를 가족에게 그대로 보내 보세요!';
     $('kakaoModalStatus').hidden = true;
     $('kakaoModalStatus').textContent = '';
     $('kakaoModal').hidden = false;
     updateScrollLock();
-    setTimeout(function () { $('kakaoSaveAgainBtn').focus(); }, 60);
+    setTimeout(function () {
+      var fb = copied ? $('kakaoOpenAppBtn') : $('kakaoSaveAgainBtn');
+      if (fb && fb.focus) { try { fb.focus(); } catch (e) {} }
+    }, 60);
   }
 
   function closeKakaoFallback() {
     $('kakaoModal').hidden = true;
+    if ($('kakaoCopiedNote')) $('kakaoCopiedNote').hidden = true;
+    var leadEl = $('kakaoLead');
+    if (leadEl) leadEl.textContent = '저장된 그림 편지를 가족에게 그대로 보내 보세요!';
     if (state.kakaoTarget && state.kakaoTarget.url) {
       try { URL.revokeObjectURL(state.kakaoTarget.url); } catch (e) {}
     }
@@ -5883,6 +5973,7 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
       if (state.wantListen) stopListening('user');
       else startListening();
     });
+    $('clearRawBtn').addEventListener('click', onClearRaw);
 
     // v2.0: 3단계 이동 · 보조 링크
     $('stepNav').addEventListener('click', function (e) {
@@ -6068,6 +6159,10 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
     // 카톡 PNG 자동 저장 폴백 모달
     $('kakaoCloseBtn').addEventListener('click', closeKakaoFallback);
     $('kakaoModal').addEventListener('click', function (e) { if (e.target === this) closeKakaoFallback(); });
+    /* v2.6: ‘💛 카카오톡 앱 열기’(kakaotalk://) — 앱이 열리면 대화방에서 붙여넣기 안내 */
+    $('kakaoOpenAppBtn').addEventListener('click', function () {
+      setKakaoStatus('카카오톡 앱이 열리면 가족 대화방에서 길게 눌러 붙여넣어 보내세요 💛');
+    });
     $('kakaoSaveAgainBtn').addEventListener('click', function () {
       if (!state.kakaoTarget) return;
       downloadBlob(state.kakaoTarget.blob, state.kakaoTarget.fileName);
@@ -6209,25 +6304,29 @@ select.full-select { display: block; min-height: 48px; margin-top: 0; }
        IndexedDB가 막힌 극단적 환경에서는 localStorage로 자동 폴백한다 */
     bootStorage().then(function (boot) {
       state.diaries = mergeSeeds(boot.diaries || []);
-      /* v2.4.4: 페이지가 새로고침(안드로이드 갤러리·카메라 복귀 등)됐어도 쓰던 글·사진·단계를 그대로 되살린다 */
-      var restored = restoreDraftFromStorage(boot.draft || null);
-      /* v2.5: 초안 복원으로 바뀐 날씨·기분·그림 느낌 버튼을 다시 그린다 (buildChips는 렌더 전에 실행되므로) */
-      if (restored) buildChips();
-      // v2.2: ‘원하는 장면’은 기본 접힘 — 내용이 이미 있으면 펼친 채로 보여 준다
-      setAiPromptOpen(restored
-        ? (!!(restored.snap && restored.snap.aiPromptOpen) || ($('aiCustomPrompt').value || '').trim() !== '')
-        : (($('aiCustomPrompt').value || '').trim() !== ''));
+      /* v2.6: 앱을 새로 열면 지난 임시 초안을 되살리지 않고, 항상 내용이 비어 있는 깨끗한 1화면으로 시작한다.
+         남아 있던 옛 초안(IndexedDB 'draft' · sessionStorage · localStorage)은 여기서 모두 지워 버린다. */
+      $('rawText').value = '';
+      $('titleInput').value = '';
+      $('bodyInput').value = '';
+      $('aiCustomPrompt').value = '';
+      $('editFields').hidden = true;
+      $('previewCard').hidden = true;
+      state.polished = false;
+      state.polishedRaw = '';
+      state.aiSig = null;
+      state.currentStep = 1;
+      clearDraftStorage();
+      // v2.2: ‘원하는 장면’은 기본 접힘 — 내용이 없으니 닫아 둔다
+      setAiPromptOpen(false);
       renderArtPreview();
       updateBodyMeta();
       renderPreview();
       renderBook();
       renderSettings();
       draftBootDone = true;
-      if (restored) {
-        if (!setupMode) setStep(restored.step); /* 복원한 2 만들기 / 3 완성 화면을 그대로 보여 준다 */
-        showToast('임시 저장해 둔 이야기와 사진을 그대로 불러왔어요. 이어서 해 주세요!', 3400);
-        if (restored.step === 3 && !setupMode) scrollTopAfterPolish();
-      } else if (!state.storageOK && storageMode !== 'idb') {
+      if (!setupMode) setStep(1); /* 항상 1화면(말하기)부터 시작 */
+      if (!state.storageOK && storageMode !== 'idb') {
         showToast('이 브라우저는 저장(localStorage)이 제한돼 있어요. 시크릿 모드를 끄고 다시 열어 주세요', 3600);
       }
     });
